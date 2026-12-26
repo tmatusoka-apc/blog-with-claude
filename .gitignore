@@ -1,0 +1,14 @@
+# 内部メモ、投稿前の下書き
+HANDOFF.md
+docs/tasks.md
+/blog/
+
+# 秘密情報、個人設定
+.env*
+*.pem
+.claude/settings.local.json
+
+# 生成物
+node_modules/
+dist/
+cdk.out/
