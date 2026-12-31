@@ -1,0 +1,10 @@
+flowchart TB
+    subgraph aws[AWS：4回目で構築]
+        direction LR
+        D[署名つき<br>リクエスト] --> E[Function URL] --> F[Lambda<br>（同じアプリ）] --> G[(DynamoDB)]
+    end
+    subgraph local[ローカル：Docker]
+        direction LR
+        A[curl] --> B[ToDoアプリ] --> C[(DynamoDB Local)]
+    end
+    local -->|ソースを変えずに移行| aws

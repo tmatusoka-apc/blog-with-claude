@@ -1,0 +1,7 @@
+flowchart TB
+    U[curl] -->|127.0.0.1:8080| A
+    subgraph D[Docker Compose]
+        I[init<br>テーブルを作って終了] -->|1. テーブル作成| DB[(dynamodb<br>DynamoDB Local)]
+        A[app<br>ToDoアプリ] -->|2. 読み書き| DB
+    end
+    DB --- V[(ボリューム<br>データを保存)]

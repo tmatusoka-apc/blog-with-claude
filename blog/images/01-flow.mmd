@@ -1,0 +1,14 @@
+flowchart TB
+    subgraph s1[要件定義]
+        direction LR
+        A[要件定義書を作成] --> B([人の承認])
+    end
+    subgraph s2[基本設計]
+        direction LR
+        C[基本設計書を作成] --> D[AIレビュー] --> E([人の承認])
+    end
+    subgraph s3[詳細設計]
+        direction LR
+        F[詳細設計書を作成] --> G[AIレビュー] --> H([人の承認])
+    end
+    s1 --> s2 --> s3 --> I[実装]
