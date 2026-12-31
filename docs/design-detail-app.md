@@ -193,10 +193,12 @@
 - テストごとに別のテーブルを作り、並列でも干渉させない
 - 手順書は `02.手順書/` に置く
 
+## 実装時の確認結果（2026-12-31）
+- 自動テスト：全件成功。Docker上の確認（T-14〜T-16、T-18）：すべて合格
+- DynamoDB Localのボリューム：root以外で書き込み可能
+- 応答の本文が途中で止まる場合：`requestTimeout` では打ち切られず、8秒の `abortSignal` で500になる。`errorType` は `ECONNRESET`
+
 ## 未検証
-- Docker上の動作。今回の実験はWindows上のNode 24で実施
-- DynamoDB Localのボリューム書き込み権限。`dynamodb.Dockerfile` の対応で書き込めるか、実装の最初に確認
-- ヘッダー受信後に本文が止まった場合の打ち切り（T-12で確認）
 - Lambda上の動作、Web Adapterと `USER node` の組み合わせ（4記事目）
 
 ## レビュー記録
