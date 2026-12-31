@@ -156,6 +156,28 @@ curl -s http://127.0.0.1:8080/todos
 {"items":[{"id":"（UUID）","title":"buy milk","done":false,"createdAt":"（登録日時）"}]}
 ```
 
+返ってきた`id`を使って、完了に変更します。
+
+```bash
+curl -s -X PATCH http://127.0.0.1:8080/todos/（登録したid） -d '{"done":true}'
+```
+
+アプリのログは、次のコマンドで確認できます。
+
+```bash
+docker compose logs --no-log-prefix app
+```
+
+次は、「test」というToDoを登録し、完了に変更して、一覧を表示したときの実際のログです。
+
+```json
+{"time":"2026-12-31T12:19:00.649Z","level":"info","requestId":"00054cbc-b409-4871-b7da-59b5030dda84","method":"POST","route":"/todos","status":201}
+{"time":"2026-12-31T12:19:11.077Z","level":"info","requestId":"0d2274a8-109c-47c8-b70e-b2ea27b1fb2e","method":"PATCH","route":"/todos/:id","status":200}
+{"time":"2026-12-31T12:19:15.333Z","level":"info","requestId":"eff09190-cde7-4e2e-8b4e-5791da764296","method":"GET","route":"/todos","status":200}
+```
+
+登録したタイトルは、ログに出ていません。完了に変更したときのパスも、実際の`id`ではなく`/todos/:id`と記録されています。
+
 ### 登録の失敗：入力の間違い
 
 タイトルを空にして登録します。
@@ -176,19 +198,19 @@ curl -s -w ' [%{http_code}] %{time_total}s\n' -X POST http://127.0.0.1:8080/todo
 docker compose logs --no-log-prefix --tail 1 app
 ```
 
-応答の例です。
+実際の応答です。約2秒で500が返りました。
 
 ```text
-{"error":"internal","requestId":"19a4766a-ff48-46a5-9f8f-51e33fe15dc7"} [500] 2.031805s
+{"error":"internal","requestId":"6fee1cfe-7397-4fae-b254-1cd73e32c601"} [500] 2.048583s
 ```
 
-ログの例です。実際は1行ですが、読みやすいように改行しています。
+そのときのログです。実際は1行ですが、読みやすいように改行しています。
 
 ```json
 {
-  "time": "2026-12-31T12:24:58.670Z",
+  "time": "2026-12-31T12:52:28.154Z",
   "level": "error",
-  "requestId": "19a4766a-ff48-46a5-9f8f-51e33fe15dc7",
+  "requestId": "6fee1cfe-7397-4fae-b254-1cd73e32c601",
   "method": "POST",
   "route": "/todos",
   "status": 500,
@@ -200,19 +222,18 @@ docker compose logs --no-log-prefix --tail 1 app
 確認する点は3つです。
 
 * 応答とログの`requestId`が一致し、どのリクエストの失敗かを追える
-* `errorType`と`location`から、エラーの種類とコードの場所がわかる
+* `errorType`と`location`から、エラーの種類とコードの場所がわかる。`errorType`は、接続できない原因によって変わる
 * 入力した`fail-test`が、ログに出ていない
 
 このログは、5回目でClaudeに送って一次回答させる予定です。外部に送るため、利用者が入力した内容を含めないようにしています。
 
-【要確認：上の応答とログは、Claudeが実行した結果です。自分で実行した結果に差し替えてください】
-
 ### 復旧
 
-DynamoDB Localを再び起動し、登録します。
+DynamoDB Localを再び起動し、数秒待ってから登録します。
 
 ```bash
 docker compose start dynamodb
+sleep 3
 curl -s -w ' [%{http_code}]\n' -X POST http://127.0.0.1:8080/todos -d '{"title":"after"}'
 curl -s http://127.0.0.1:8080/todos
 ```
@@ -221,16 +242,30 @@ curl -s http://127.0.0.1:8080/todos
 
 ### 自動テスト
 
-DynamoDB Localが動いている状態で実行します。
+DynamoDB Localが動いている状態で、起動と同じ`01.ソースコード/app`で実行します。
 
 ```bash
 npm ci
 npm test
 ```
 
-【要確認：自分で実行し、件数と結果を記入。Claudeの実行では61件すべて成功】
+61件のテストがすべて成功しました。応答しないデータベースに接続した場合に、10秒未満で500を返すことも、このテストで確認しています。
 
 コンテナの実行ユーザーやデータの保持など、そのほかの確認は手順書に載せています。
+
+## トラブルシューティング
+
+### `no configuration file provided: not found`と表示される
+
+`docker compose`を、`compose.yaml`のないフォルダーで実行したときに出ました。このときDynamoDB Localは止まっておらず、失敗するはずの登録が成功しました。
+
+`01.ソースコード/app`に移動してから実行します。同じ場所で実行しないと、`npm ci`と`npm test`も失敗します。
+
+### DynamoDB Localを起動した直後の登録が失敗する
+
+`docker compose start dynamodb`のすぐ後に登録すると、500が返りました。ログの`errorType`は`ECONNREFUSED`で、停止中の`TimeoutError`とは違います。
+
+コンテナは起動していても、DynamoDB Localがまだ接続を受け付けていない状態でした。数秒待つと接続できるようになり、アプリの再起動は不要でした。
 
 ## リソースの削除
 
