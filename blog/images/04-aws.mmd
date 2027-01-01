@@ -1,0 +1,10 @@
+flowchart LR
+    P[人のPC] -->|cdk deploy| C[CloudFormation]
+    C -->|作成| L
+    U[curl<br>署名つき] -->|HTTPS| F
+    subgraph AWS[AWS 東京リージョン]
+        F[Function URL<br>IAM認証] --> L[Lambda<br>2回目と同じコンテナ]
+        L -->|読み書き| DB[(DynamoDB<br>ToDoテーブル)]
+        L -->|ログ| W[CloudWatch Logs]
+        C
+    end
