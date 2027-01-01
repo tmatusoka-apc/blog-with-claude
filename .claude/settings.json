@@ -1,0 +1,18 @@
+{
+  "permissions": {
+    "deny": [
+      "Bash(*cdk deploy*)",
+      "Bash(*cdk * deploy*)",
+      "Bash(*cdk destroy*)",
+      "Bash(*cdk * destroy*)",
+      "Bash(*aws ssm get-parameter*)",
+      "PowerShell(*cdk deploy*)",
+      "PowerShell(*cdk * deploy*)",
+      "PowerShell(*cdk destroy*)",
+      "PowerShell(*cdk * destroy*)",
+      "PowerShell(*aws ssm get-parameter*)",
+      "Read(**/.env)",
+      "Read(**/.env.*)"
+    ]
+  }
+}
